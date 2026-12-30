@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>サビで年越し</title>
+<!-- 検索やSNSで表示される説明・カード画像（公開先：https://gunhana.com/toshikoshi-sabi/） -->
+<meta name="description" content="好きな曲のサビが、年越しの0時ちょうどに来るように、曲を自動でスタートするタイマー。曲をえらんで、サビの位置を合わせて、待つだけ。ブラウザで使える無料の道具。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="サビで年越し">
+<meta property="og:description" content="0時ちょうどに、サビが来る。曲をえらんで待つだけの年越しタイマー。">
+<meta property="og:url" content="https://gunhana.com/toshikoshi-sabi/">
+<meta property="og:image" content="https://gunhana.com/toshikoshi-sabi/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="サビで年越し">
+<meta name="twitter:description" content="0時ちょうどに、サビが来る。">
+<meta name="twitter:image" content="https://gunhana.com/toshikoshi-sabi/ogp.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0b1024">
+<style>
+  @font-face { font-family: "Dela"; src: url("fonts/dela.woff2?v=3") format("woff2"); font-display: swap; }
+  * { box-sizing: border-box; }
+  html, body { overscroll-behavior: none; }
+  body { margin: 0; min-height: 100dvh; font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif; color: #f4f1e8; text-align: center;
+    background: #0b1024 linear-gradient(180deg, #0b1024 0%, #151a3c 70%, #262350 100%) fixed; -webkit-tap-highlight-color: transparent; }
+  /* 星（動かさない） */
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .7;
+    background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, #0000 51%), radial-gradient(1px 1px at 31% 8%, #fff 50%, #0000 51%), radial-gradient(1.4px 1.4px at 58% 14%, #fff 50%, #0000 51%), radial-gradient(1px 1px at 77% 26%, #fff 50%, #0000 51%), radial-gradient(1.2px 1.2px at 91% 9%, #fff 50%, #0000 51%), radial-gradient(1px 1px at 22% 41%, #fff 50%, #0000 51%), radial-gradient(1px 1px at 67% 47%, #fff 50%, #0000 51%), radial-gradient(1.3px 1.3px at 86% 58%, #fff 50%, #0000 51%), radial-gradient(1px 1px at 8% 66%, #fff 50%, #0000 51%), radial-gradient(1px 1px at 44% 31%, #fff 50%, #0000 51%); }
+  #app { position: relative; z-index: 2; width: min(100%, 520px); margin: 0 auto; padding: 14px 16px 28px; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; }
+  section { display: none; flex-direction: column; align-items: center; gap: 14px; }
+  section.on { display: flex; }
+  h1 { font-family: "Dela", "Yu Gothic UI", sans-serif; font-weight: 400; font-size: clamp(38px, 12vw, 60px); line-height: 1.15; margin: 0; letter-spacing: .02em; color: #f0c35a; text-shadow: 0 3px 0 #7a4a12, 0 8px 22px #0008; }
+  h2 { font-size: 20px; margin: 0; font-weight: 800; }
+  p { margin: 0; line-height: 1.7; }
+  .lead { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 13.5px; color: #a9b1d6; }
+  button, .btn { font: inherit; font-weight: 800; font-size: 16px; color: #f4f1e8; background: #ffffff14; border: 1.5px solid #f4f1e866; border-radius: 999px; padding: 10px 18px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  button:active, .btn:active { transform: translateY(1px); }
+  button:disabled { opacity: .4; }
+  .main { font-size: 20px; padding: 14px 30px; color: #2a1c05; background: #f0c35a; border-color: #f0c35a; box-shadow: 0 4px 0 #8a5a17; }
+  .main:active { box-shadow: 0 2px 0 #8a5a17; transform: translateY(2px); }
+  .small { font-size: 13.5px; padding: 7px 14px; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .fine { flex-wrap: nowrap; gap: 6px; }
+  .fine .small { padding: 7px 10px; white-space: nowrap; }
+  .dela { font-family: "Dela", "Yu Gothic UI", sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* 最初の画面 */
+  #tYear { font-size: 15px; color: #a9b1d6; font-weight: 700; }
+  #tCount { font-size: clamp(30px, 10vw, 46px); line-height: 1.1; }
+  .how3 { display: grid; gap: 6px; width: 100%; max-width: 360px; padding: 12px 14px; border-radius: 16px; background: #ffffff0d; text-align: left; font-size: 14.5px; }
+  .how3 div { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; }
+  .how3 i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: #f0c35a; color: #2a1c05; font-weight: 800; text-align: center; line-height: 26px; font-size: 14px; }
+
+  /* リンク（主役のボタンより目立たせない） */
+  .links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 6px; }
+  .links a { font-size: 13px; font-weight: 700; text-decoration: none; padding: 6px 14px; border: 1.5px solid #f4f1e855; border-radius: 999px; color: #f4f1e8; background: #ffffff0f; }
+  .links [data-gh-member] { width: auto; max-width: none; margin: 0; }
+
+  /* 曲えらび */
+  #songList { display: grid; gap: 8px; width: 100%; }
+  .song { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 16px; background: #ffffff0f; text-align: left; }
+  .song b { font-size: 15.5px; }
+  .song span { display: block; font-size: 12.5px; color: #a9b1d6; }
+  #fileBtn { display: block; width: 100%; padding: 16px; border-style: dashed; border-radius: 16px; font-size: 17px; }
+  #file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  /* サビ合わせ */
+  #wave { width: 100%; height: 120px; border-radius: 12px; background: #00000055; touch-action: none; cursor: pointer; display: block; }
+  #sTime { font-size: 34px; line-height: 1; color: #f0c35a; }
+  #sName, #wName { font-size: 14px; color: #a9b1d6; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #mark { font-size: 22px; padding: 16px 26px; }
+  #flash { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; pointer-events: none; font-size: clamp(80px, 34vw, 200px); color: #fff; text-shadow: 0 6px 30px #000a; }
+  #flash.on { display: flex; }
+  #flash.hit { background: #f0c35a33; color: #f0c35a; font-size: clamp(60px, 22vw, 140px); }
+
+  /* 動画（動画のファイルをえらんだ時だけ映す。曲だけの時は見えない） */
+  .vslot { width: 100%; }
+  #au { display: none; width: 100%; max-height: 36dvh; border-radius: 12px; background: #000; }
+  body.vid #au { display: block; }
+  body.vid:not(.playing) #vWait #au { display: none; }
+  body.vid #fx { z-index: 3; }
+  body.vid.playing #wCount.sec { font-size: clamp(72px, 24vw, 150px); }
+  body.vid.playing #cBig { font-size: clamp(48px, 17vw, 110px); }
+  /* 待つ画面 */
+  #wLabel { font-size: 17px; font-weight: 800; color: #a9b1d6; }
+  #wCount { font-size: clamp(44px, 15vw, 84px); line-height: 1; min-height: 1em; }
+  #wCount.sec { font-size: clamp(120px, 46vw, 260px); color: #f0c35a; text-shadow: 0 6px 0 #7a4a12, 0 14px 40px #000a; }
+  #wCount.pop { animation: pop .28s ease-out 1; }
+  @keyframes pop { from { transform: scale(1.22); } to { transform: scale(1); } }
+  #line { position: relative; width: 100%; height: 44px; margin-top: 4px; }
+  #line .bar { position: absolute; left: 0; right: 22px; top: 18px; height: 8px; border-radius: 4px; background: #ffffff22; overflow: hidden; }
+  #line .fill { height: 100%; width: 0; background: #f0c35a; }
+  #line .star { position: absolute; right: 0; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #f0c35a; color: #2a1c05; font-weight: 800; font-size: 12px; line-height: 36px; }
+  #wLine { font-size: 15px; font-weight: 700; }
+  #wState { font-size: 15px; font-weight: 800; padding: 8px 14px; border-radius: 12px; background: #ffffff0f; }
+  #wState.ok { color: #9fe3b0; }
+  #wTap { position: fixed; inset: 0; z-index: 30; border: 0; border-radius: 0; background: #f0c35a; color: #2a1c05; font-size: clamp(34px, 10vw, 60px); }
+  #wTap[hidden], [hidden] { display: none !important; }
+  /* 0時 */
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  #cele { display: none; flex-direction: column; align-items: center; gap: 4px; }
+  body.cele #cele { display: flex; }
+  body.cele .hideCele { display: none !important; }
+  #cBig { white-space: nowrap; font-size: clamp(76px, 30vw, 170px); line-height: 1; color: #f0c35a; text-shadow: 0 6px 0 #7a4a12, 0 14px 40px #000a; animation: boom .5s cubic-bezier(.2,1.6,.4,1) 1; }
+  #cMsg { font-size: clamp(22px, 7vw, 36px); line-height: 1.3; }
+  @keyframes boom { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  #after { display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
+  body.done #after { display: flex; }
+  [data-gh-support] { display: none; width: 100%; }
+  body.done [data-gh-support] { display: block; }
+  @media (prefers-reduced-motion: reduce) { #wCount.pop, #cBig { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="app">
+
+  <!-- 最初の画面 -->
+  <section id="sTitle" class="on">
+    <h1>サビで<br>年越し</h1>
+    <p class="lead">0時ちょうどに、サビが来る。</p>
+    <div>
+      <div id="tYear"></div>
+      <div id="tCount" class="dela"></div>
+    </div>
+    <div class="how3">
+      <div><i>1</i><span>曲をえらぶ</span></div>
+      <div><i>2</i><span>サビの場所を合わせる</span></div>
+      <div><i>3</i><span>あとは待つだけ。曲が自動で始まる</span></div>
+    </div>
+    <button class="main" id="toSong">曲をえらぶ</button>
+    <div class="links">
+      <a href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
+      <div data-gh-lang></div>
+      <div data-gh-member></div>
+    </div>
+  </section>
+
+  <!-- 曲えらび -->
+  <section id="sSong">
+    <h2>どの曲で年を越す？</h2>
+    <label class="btn" id="fileBtn" for="file">自分の曲・動画をえらぶ</label>
+    <input type="file" id="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.mp4,.mov,.webm">
+    <p class="sub">動画をえらぶと、動画も流れます。<br>ファイルはこの端末の中だけで使い、どこにも送りません。</p>
+    <p class="sub" id="songHead" hidden>用意してある曲</p>
+    <div id="songList"></div>
+    <button class="small" id="songBack">もどる</button>
+  </section>
+
+  <!-- サビ合わせ -->
+  <section id="sSabi">
+    <h2>サビはどこ？</h2>
+    <div id="sName"></div>
+    <div id="vSabi" class="vslot"><video id="au" preload="auto" playsinline webkit-playsinline disablepictureinpicture></video></div>
+    <canvas id="wave"></canvas>
+    <p class="sub" id="sHint">波をさわると、聞く場所を動かせます。</p>
+    <div class="row">
+      <button id="sPlay">▶ 聞く</button>
+      <button class="main" id="mark">ここがサビ！</button>
+    </div>
+    <div>
+      <div class="sub">サビのはじまり</div>
+      <div id="sTime" class="dela">0:00.0</div>
+    </div>
+    <div class="row fine">
+      <button class="small" data-d="-1">−1秒</button>
+      <button class="small" data-d="-0.1">−0.1秒</button>
+      <button class="small" data-d="0.1">＋0.1秒</button>
+      <button class="small" data-d="1">＋1秒</button>
+    </div>
+    <button id="sCheck">3秒前から聞いて たしかめる</button>
+    <div class="row">
+      <button class="small" id="sabiBack">曲をかえる</button>
+      <button class="main" id="sOK">これで決まり</button>
+    </div>
+  </section>
+
+  <!-- 待つ画面 -->
+  <section id="sWait">
+    <div id="vWait" class="vslot"></div>
+    <div id="wLabel" class="hideCele"></div>
+    <div id="wCount" class="dela hideCele"></div>
+    <div id="cele">
+      <div id="cBig" class="dela"></div>
+      <div id="cMsg" class="dela"></div>
+    </div>
+    <div id="line" class="hideCele"><div class="bar"><div class="fill" id="wFill"></div></div><div class="star">サビ</div></div>
+    <div id="wLine" class="hideCele"></div>
+    <div id="wName"></div>
+    <button class="main hideCele" id="wArm">準備する</button>
+    <div id="wState" class="hideCele"></div>
+    <p class="sub hideCele" id="wNote">音量を上げて、この画面を開いたままにしてね。</p>
+    <p class="sub hideCele" id="wClock"></p>
+    <div class="row hideCele" id="wBtns">
+      <button class="small" id="wSound">音が出るかためす</button>
+      <button class="small" id="wTest">10秒後でためす</button>
+      <button class="small" id="wChange">曲をかえる</button>
+    </div>
+    <div id="after">
+      <div class="row" id="aTest">
+        <button class="main" id="aSet">年越しにセットする</button>
+        <button id="aAgain">もう1回ためす</button>
+        <button class="small" id="aFix">サビの場所を直す</button>
+      </div>
+      <div class="row" id="aReal">
+        <button class="main" id="aShare">Xでポスト</button>
+      </div>
+      <div class="links">
+        <a href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
+        <a href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a>
+      </div>
+      <div data-gh-support></div>
+    </div>
+  </section>
+</div>
+<div id="flash" class="dela"></div>
+<button id="wTap" hidden>ここをタップ！</button>
+
+<script src="scenes.js?v=4"></script>
+<script>
+(() => {
+  const P = window.PARAMS, SONGS = window.SONGS || [];
+  const $ = id => document.getElementById(id);
+  const audio = $('au');
+  const SAVE = 'toshikoshi-sabi-save';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pad = n => String(n).padStart(2, '0');
+
+  // ===== 時計（端末の時計がずれていたら、サーバーの時刻で直す） =====
+  let offset = 0, offsetKnown = false;
+  const now = () => Date.now() + offset;
+  async function syncClock() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+      const pts = [];
+      for (let i = 0; i < 12; i++) {
+        const t0 = Date.now();
+        const r = await fetch(location.pathname + '?t=' + t0 + i, { method: 'HEAD', cache: 'no-store' });
+        const t1 = Date.now();
+        const d = Date.parse(r.headers.get('date') || '');
+        if (!isFinite(d) || t1 - t0 > 800) continue;
+        pts.push({ m: (t0 + t1) / 2, s: d });
+        await new Promise(f => setTimeout(f, 110));
+      }
+      // 秒が切りかわった所をさがす（Date は1秒きざみなので、切りかわりの瞬間がいちばん正確）
+      for (let i = 1; i < pts.length; i++) {
+        if (pts[i].s === pts[i - 1].s + 1000 && pts[i].m - pts[i - 1].m < 600) {
+          const off = pts[i].s - (pts[i].m + pts[i - 1].m) / 2;
+          if (Math.abs(off) < 12 * 3600e3) {
+            offsetKnown = true;
+            if (Math.abs(off) > 300) offset = off;   // 0.3秒より大きいずれだけ直す
+            S.clockOff = off;
+          }
+          return;
+        }
+      }
+    } catch (e) {}
+  }
+
+  audio.addEventListener('loadedmetadata', () => document.body.classList.toggle('vid', audio.videoWidth > 0));
+  audio.addEventListener('emptied', () => document.body.classList.remove('vid'));
+  // ===== 状態 =====
+  const S = { song: null, target: 0, test: false, armed: false, prerolled: false, started: false, fired: false, lastSeek: 0, clockOff: null, sounding: 0 };
+  let screen = 'sTitle';
+  function show(id) {
+    screen = id;
+    for (const s of document.querySelectorAll('section')) s.classList.toggle('on', s.id === id);
+    const slot = id === 'sWait' ? $('vWait') : $('vSabi');
+    if (audio.parentNode !== slot) { audio.pause(); slot.appendChild(audio); }
+    window.scrollTo(0, 0);
+  }
+  function newYear() { const d = new Date(now()); return new Date(d.getFullYear() + 1, 0, 1).getTime(); }
+  function fmtLeft(ms) {
+    const t = Math.max(0, Math.ceil(ms / 1000));
+    const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+    if (d > 0) return d + '日 ' + pad(h) + ':' + pad(m) + ':' + pad(s);
+    if (h > 0) return pad(h) + ':' + pad(m) + ':' + pad(s);
+    if (t >= 60) return pad(m) + ':' + pad(s);
+    return String(s);
+  }
+  function fmtPos(t) { t = Math.max(0, t); const m = Math.floor(t / 60); return m + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(1); }
+  function fmtClock(ms) { const d = new Date(ms - offset); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+
+  // ===== 保存（えらんだ曲とサビの場所。自分の曲は、この端末の中にだけ置く） =====
+  function idb(mode, fn) {
+    return new Promise((ok, ng) => {
+      let rq; try { rq = indexedDB.open('toshikoshi-sabi', 1); } catch (e) { return ng(e); }
+      rq.onupgradeneeded = () => rq.result.createObjectStore('f');
+      rq.onerror = () => ng(rq.error);
+      rq.onsuccess = () => {
+        const tx = rq.result.transaction('f', mode), r = fn(tx.objectStore('f'));
+        tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ng(tx.error);
+      };
+    });
+  }
+  function save() { try { localStorage.setItem(SAVE, JSON.stringify({ id: S.song.id, name: S.song.name, sabi: S.song.sabi })); } catch (e) {} }
+  async function restore() {
+    let d; try { d = JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) {}
+    if (!d) return false;
+    if (d.id === 'file') {
+      let blob; try { blob = await Promise.race([idb('readonly', s => s.get('song')), new Promise(f => setTimeout(f, 3000))]); } catch (e) {}
+      if (!blob) return false;
+      curBlob = blob;
+      S.song = { id: 'file', name: d.name, url: URL.createObjectURL(blob), sabi: d.sabi };
+    } else {
+      const b = SONGS.find(x => x.id === d.id); if (!b) return false;
+      S.song = { id: b.id, name: b.name, url: b.file, sabi: b.sabi };
+    }
+    audio.src = S.song.url;
+    return true;
+  }
+
+  // ===== 最初の画面 =====
+  function drawTitle() {
+    const t = newYear();
+    $('tYear').textContent = new Date(t).getFullYear() + '年まで あと';
+    $('tCount').textContent = fmtLeft(t - now());
+  }
+  $('toSong').onclick = () => show('sSong');
+  $('songBack').onclick = () => { stopPreview(); show('sTitle'); };
+
+  // ===== 曲えらび =====
+  let previewing = null;
+  function stopPreview() { if (previewing) { audio.pause(); previewing.textContent = '▶ 聞く'; previewing = null; } }
+  function buildSongs() {
+    $('songHead').hidden = !SONGS.length;
+    for (const b of SONGS) {
+      const el = document.createElement('div'); el.className = 'song';
+      el.innerHTML = '<div><b></b><span></span></div><button class="small">▶ 聞く</button><button class="small">この曲</button>';
+      el.querySelector('b').textContent = b.name;
+      el.querySelector('span').textContent = b.note || '';
+      const [pv, pick] = el.querySelectorAll('button');
+      pv.onclick = () => {
+        if (previewing === pv) return stopPreview();
+        stopPreview();
+        audio.src = b.file; audio.muted = false; audio.playbackRate = 1;
+        audio.currentTime = Math.max(0, b.sabi - 5); audio.play().catch(() => {});
+        previewing = pv; pv.textContent = '■ 止める';
+      };
+      pick.onclick = () => {
+        stopPreview();
+        S.song = { id: b.id, name: b.name, url: b.file, sabi: b.sabi };
+        audio.src = b.file; save(); goWait(false); arm();
+      };
+      $('songList').appendChild(el);
+    }
+  }
+
+  // ===== 自分の曲：波を出して、サビをさがす =====
+  let peaks = null, sabi = 0, curFile = null, curBlob = null, fileUrl = '', checking = false;
+  $('file').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    stopPreview();
+    curFile = f; curBlob = f; peaks = null; sabi = 0;
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    fileUrl = URL.createObjectURL(f);
+    audio.src = fileUrl; audio.muted = false; audio.playbackRate = 1;
+    $('sName').textContent = '♪ ' + f.name.replace(/\.[^.]+$/, '');
+    $('sHint').textContent = '曲を読みこみ中…';
+    show('sSabi'); drawWave();
+    try {
+      if (f.size > 200e6) throw 0;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ac = new AC();
+      const buf = await new Promise(async (ok, ng) => { try { ac.decodeAudioData(await f.arrayBuffer(), ok, ng); } catch (er) { ng(er); } });
+      ac.close && ac.close();
+      if (curFile !== f) return;
+      analyze(buf);
+      $('sHint').textContent = 'たぶんここがサビ。ちがったら直してね。';
+    } catch (er) {
+      if (curFile !== f) return;
+      $('sHint').textContent = '聞きながら「ここがサビ！」を押してね。';
+    }
+    drawWave();
+  };
+  function analyze(buf) {
+    const ch = buf.getChannelData(0), n = ch.length, sr = buf.sampleRate, N = 480;
+    peaks = new Float32Array(N);
+    const step = Math.max(1, Math.floor(n / N / 400));
+    for (let i = 0; i < N; i++) {
+      let mx = 0; const a = Math.floor(i * n / N), b = Math.floor((i + 1) * n / N);
+      for (let j = a; j < b; j += step) { const v = Math.abs(ch[j]); if (v > mx) mx = v; }
+      peaks[i] = mx;
+    }
+    // 0.5秒ごとの大きさ → 「前の8秒より、後ろの8秒がいちばん大きくなる所」をサビの候補にする
+    const W = Math.floor(sr / 2), M = Math.floor(n / W), rms = new Float32Array(M);
+    for (let i = 0; i < M; i++) { let s = 0; for (let j = i * W; j < (i + 1) * W; j += 8) s += ch[j] * ch[j]; rms[i] = Math.sqrt(s / (W / 8)); }
+    let best = -1, bi = 0;
+    for (let i = Math.max(16, Math.floor(M * .12)); i < Math.min(M - 16, Math.floor(M * .8)); i++) {
+      let a = 0, b = 0; for (let k = 1; k <= 16; k++) { a += rms[i - k]; b += rms[i + k - 1]; }
+      const sc = (b - a) / 16 + (rms[i] - rms[i - 1]) * .5;
+      if (sc > best) { best = sc; bi = i; }
+    }
+    sabi = bi * W / sr;
+    showSabi();
+  }
+  function dur() { return isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0; }
+  function showSabi() { $('sTime').textContent = fmtPos(sabi); drawWave(); }
+  function drawWave() {
+    const c = $('wave'), r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!r.width) return;
+    if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+    const g = c.getContext('2d'), w = c.width, h = c.height, D = dur();
+    g.clearRect(0, 0, w, h);
+    const px = D ? audio.currentTime / D * w : 0;
+    if (peaks) {
+      const bw = w / peaks.length;
+      for (let i = 0; i < peaks.length; i++) {
+        const x = i * bw, v = Math.max(.03, peaks[i]) * h * .9;
+        g.fillStyle = x < px ? '#f4f1e8' : '#7d86b3';
+        g.fillRect(x, (h - v) / 2, Math.max(1, bw - 1), v);
+      }
+    } else { g.fillStyle = '#7d86b3'; g.fillRect(0, h / 2 - 1, w, 2); g.fillStyle = '#f4f1e8'; g.fillRect(0, h / 2 - 1, px, 2); }
+    if (D) {
+      const sx = sabi / D * w;
+      g.fillStyle = '#f0c35a'; g.fillRect(sx - 1.5 * dpr, 0, 3 * dpr, h);
+      g.font = '800 ' + 12 * dpr + 'px sans-serif'; g.textAlign = sx > w - 40 * dpr ? 'right' : 'left';
+      g.fillText('サビ', sx + (sx > w - 40 * dpr ? -6 : 6) * dpr, 13 * dpr);
+      g.fillStyle = '#fff'; g.fillRect(px - dpr, 0, 2 * dpr, h);
+    }
+  }
+  // 波をさわって、聞く場所を動かす（指でもマウスでも）
+  (() => {
+    const c = $('wave'); let down = false;
+    const seek = e => { const r = c.getBoundingClientRect(), D = dur(); if (D) { stopCheck(); audio.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * D; drawWave(); } };
+    c.addEventListener('pointerdown', e => { down = true; try { c.setPointerCapture(e.pointerId); } catch (er) {} seek(e); });
+    c.addEventListener('pointermove', e => { if (down) seek(e); });
+    c.addEventListener('pointerup', () => down = false);
+    c.addEventListener('pointercancel', () => down = false);
+  })();
+  function setPlayLabel() { $('sPlay').textContent = audio.paused ? '▶ 聞く' : '■ 止める'; }
+  $('sPlay').onclick = () => { stopCheck(); if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+  audio.addEventListener('play', setPlayLabel); audio.addEventListener('pause', setPlayLabel);
+  $('mark').onclick = () => { stopCheck(); sabi = clamp(audio.currentTime - (audio.paused ? 0 : P.TAP_LAG), 0, dur() || 1e9); showSabi(); };
+  for (const b of document.querySelectorAll('[data-d]')) b.onclick = () => { stopCheck(); sabi = clamp(Math.round((sabi + +b.dataset.d) * 10) / 10, 0, dur() || 1e9); showSabi(); };
+  function stopCheck() { if (checking) { checking = false; $('flash').className = 'dela'; } }
+  $('sCheck').onclick = () => {
+    audio.currentTime = Math.max(0, sabi - P.CHECK_BEFORE); audio.play().catch(() => {}); checking = true;
+  };
+  function drawCheck() {
+    if (!checking) return;
+    const left = sabi - audio.currentTime, f = $('flash');
+    if (audio.paused && audio.currentTime > 0 && left < P.CHECK_BEFORE - .5) return stopCheck();
+    if (left > 0) { f.className = 'dela on'; f.textContent = Math.ceil(left); }
+    else if (left > -1.5) { f.className = 'dela on hit'; f.textContent = 'ここ！'; }
+    else if (left > -5) { f.className = 'dela'; }
+    else { stopCheck(); audio.pause(); }
+  }
+  $('sabiBack').onclick = () => { stopCheck(); audio.pause(); show('sSong'); };
+  $('sOK').onclick = () => {
+    stopCheck(); audio.pause();
+    S.song = { id: 'file', name: $('sName').textContent.replace(/^♪ /, ''), url: fileUrl, sabi };
+    save();
+    if (curBlob) idb('readwrite', s => s.put(curBlob, 'song')).catch(() => {});
+    goWait(false); arm();
+  };
+
+  // ===== 待つ画面 =====
+  function resetRun() { S.prerolled = S.started = S.fired = false; S.ema = 0; S.sounding = 0; document.body.classList.remove('cele', 'done', 'playing'); $('wTap').hidden = true; fxStop(); lastSec = -1; }
+  function goWait(test) {
+    resetRun();
+    S.test = !!test;
+    S.target = test ? now() + P.TEST_SEC * 1000 : newYear();
+    audio.pause(); audio.playbackRate = 1;
+    $('wName').textContent = '♪ ' + S.song.name;
+    $('aTest').hidden = !S.test; $('aReal').hidden = S.test;
+    show('sWait'); drawWait();
+  }
+  let lock = null;
+  async function wake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (S.armed && screen === 'sWait') wake(); });
+  // 押した時に1回だけ音を消して再生しておくと、あとで自動で鳴らせる
+  function arm() {
+    S.armed = true; wake();
+    audio.muted = true;
+    const p = audio.play();
+    if (p) p.then(() => { if (!S.prerolled && !S.started && !S.sounding) { audio.pause(); audio.muted = false; } }).catch(() => {});
+    drawWait();
+  }
+  $('wArm').onclick = arm;
+  $('wTest').onclick = () => { goWait(true); arm(); };
+  $('aAgain').onclick = () => { goWait(true); arm(); };
+  $('aSet').onclick = () => { goWait(false); arm(); };
+  $('aFix').onclick = () => { leaveWait(); if (S.song.id === 'file') { sabi = S.song.sabi; if (!fileUrl) fileUrl = S.song.url; $('sName').textContent = '♪ ' + S.song.name; audio.muted = false; show('sSabi'); showSabi(); } else show('sSong'); };
+  $('wChange').onclick = () => { leaveWait(); show('sSong'); };
+  function leaveWait() { resetRun(); S.armed = false; audio.pause(); audio.muted = false; audio.playbackRate = 1; if (lock) { try { lock.release(); } catch (e) {} lock = null; } }
+  $('wSound').onclick = () => {
+    if (pos() > -P.PREROLL - 6) return;
+    S.armed || arm();
+    S.sounding = performance.now();
+    audio.muted = false; audio.currentTime = 0; audio.play().catch(() => {});
+    $('wSound').textContent = '♪ 鳴っています';
+  };
+  const pos = () => (now() - (S.target - S.song.sabi * 1000)) / 1000;
+  function tryPlay() { const p = audio.play(); if (p) p.then(() => { $('wTap').hidden = true; }).catch(() => { $('wTap').hidden = false; }); }
+  $('wTap').onclick = () => { S.armed = true; if (S.started) { audio.muted = false; try { audio.currentTime = Math.max(0, pos()); } catch (e) {} } tryPlay(); wake(); };
+  function endSound() { if (S.sounding) { S.sounding = 0; audio.pause(); $('wSound').textContent = '音が出るかためす'; } }
+  function run() {
+    if (screen !== 'sWait' || !S.song) return;
+    const t = now(), p = pos(), D = dur();
+    if (S.sounding && (performance.now() - S.sounding > 4000 || p > -P.PREROLL - 1)) endSound();
+    if (S.armed) {
+      if (!S.started) {
+        if (p >= 0) {
+          S.started = true; endSound(); document.body.classList.add('playing');
+          if (!D || p < D - .3) { try { audio.currentTime = p; } catch (e) {} audio.muted = false; audio.playbackRate = 1; S.lastSeek = performance.now(); if (audio.paused) tryPlay(); }
+        } else if (p >= -P.PREROLL && !S.prerolled) {
+          S.prerolled = true; endSound();
+          audio.muted = true; try { audio.currentTime = 0; } catch (e) {}
+          tryPlay();
+        }
+      } else if (!audio.paused && !audio.seeking && audio.readyState >= 3 && !audio.ended && (!D || p < D - .3)) {
+        if (audio.muted) audio.muted = false;
+        const err = p - audio.currentTime, n = performance.now();
+        // 再生位置の読みは少しゆれるので、ならした値（ema）で寄せる
+        S.ema = Math.abs(err) > P.HARD ? err : (S.ema || 0) * .8 + err * .2;
+        if (Math.abs(err) > P.HARD && n - S.lastSeek > 2500) { try { audio.currentTime = p + .05; } catch (e) {} S.lastSeek = n; audio.playbackRate = 1; S.ema = 0; }
+        else if (Math.abs(S.ema) > P.SOFT) audio.playbackRate = 1 + clamp(S.ema * .6, -P.NUDGE, P.NUDGE);
+        else audio.playbackRate = 1;
+        S.err = err;
+      }
+    }
+    if (!S.fired && t >= S.target) fire();
+    if (S.fired && !document.body.classList.contains('done') && t >= S.target + P.AFTER * 1000) document.body.classList.add('done');
+  }
+  let lastSec = -1;
+  function drawWait() {
+    if (screen !== 'sWait' || !S.song) return;
+    const t = now(), left = S.target - t, p = pos();
+    $('wLabel').textContent = S.test ? 'ためし：サビまで あと' : new Date(S.target).getFullYear() + '年まで あと';
+    const c = $('wCount'), txt = fmtLeft(left);
+    if (c.textContent !== txt) {
+      c.textContent = txt;
+      const sec = left < 60000;
+      c.classList.toggle('sec', sec);
+      if (sec && left < 10500) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+    }
+    $('wFill').style.width = clamp(p / Math.max(.1, S.song.sabi), 0, 1) * 100 + '%';
+    $('wLine').textContent = p < 0 ? (S.test ? '曲のスタートまで あと ' + fmtLeft(-p * 1000) : fmtClock(S.target - S.song.sabi * 1000) + ' に 曲がスタート') : '♪ 再生中… サビまで ' + fmtLeft(left);
+    $('wArm').hidden = S.armed;
+    const st = $('wState');
+    st.hidden = !S.armed; st.className = 'hideCele ok'; st.textContent = '✓ 準備OK　あとは待つだけ';
+    $('wBtns').hidden = p > -P.PREROLL - 6;
+    $('wNote').hidden = p > -P.PREROLL;
+    $('wClock').textContent = S.clockOff == null ? '' : (Math.abs(S.clockOff) > 300 ? 'この端末の時計が ' + (Math.abs(S.clockOff) / 1000).toFixed(1) + '秒ずれていたので、直して合わせます。' : '時計のずれ：なし');
+  }
+
+  // ===== 0時 =====
+  function fire() {
+    S.fired = true;
+    $('cBig').textContent = S.test ? 'ぴったり！' : new Date(S.target).getFullYear();
+    $('cMsg').textContent = S.test ? '本番もこの調子で' : 'あけまして おめでとう！';
+    $('cBig').style.fontSize = S.test ? 'clamp(44px, 15vw, 96px)' : '';
+    document.body.classList.add('cele');
+    fxStart();
+  }
+  $('aShare').onclick = () => {
+    const text = 'サビぴったりで年越しした🎆\n0時ちょうどにサビが来るタイマー「サビで年越し」\n' + window.SHARE_URL + '\n\n#サビで年越し';
+    window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  };
+
+  // ===== 花火 =====
+  const fx = $('fx'), fg = fx.getContext('2d');
+  let parts = [], fxOn = 0, fxNext = 0, fxLast = 0;
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS = ['#f0c35a', '#ff8f6b', '#8fd3ff', '#f4f1e8', '#ffb3d1', '#b6f09c'];
+  function fxStart() { fxOn = performance.now(); fxNext = 0; fxLast = fxOn; burst(.5, .32, 1.5); if (!calm) { burst(.22, .42, 1); burst(.78, .4, 1); } }
+  function fxStop() { fxOn = 0; parts = []; fg.clearRect(0, 0, fx.width, fx.height); }
+  function burst(x, y, k) {
+    const w = fx.width, h = fx.height, col = COLS[Math.floor(Math.random() * COLS.length)], n = Math.round((calm ? 40 : 90) * k), sp = Math.min(w, h) * .55 * k;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, v = sp * (.35 + Math.random() * .65);
+      parts.push({ x: x * w, y: y * h, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, d: .5 + Math.random() * .5, col, r: (1.4 + Math.random() * 1.8) * (w / 500 + 1) });
+    }
+  }
+  function drawFx(n) {
+    if (!fxOn) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+    if (fx.width !== W || fx.height !== H) { fx.width = W; fx.height = H; }
+    const dt = Math.min(.05, (n - fxLast) / 1000); fxLast = n;
+    const age = (n - fxOn) / 1000;
+    if (age < P.FIRE_SEC && n > fxNext && parts.length < 900) { burst(.12 + Math.random() * .76, .12 + Math.random() * .4, .7 + Math.random() * .6); fxNext = n + (calm ? 1600 : 380 + Math.random() * 520); }
+    fg.clearRect(0, 0, W, H);
+    for (const q of parts) {
+      q.vx *= 1 - 1.6 * dt; q.vy = q.vy * (1 - 1.6 * dt) + H * .16 * dt;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.life -= q.d * dt;
+      if (q.life <= 0) continue;
+      fg.globalAlpha = Math.min(1, q.life * 1.6); fg.fillStyle = q.col;
+      fg.beginPath(); fg.arc(q.x, q.y, q.r * (.5 + q.life * .5), 0, 6.283); fg.fill();
+    }
+    fg.globalAlpha = 1;
+    parts = parts.filter(q => q.life > 0);
+    if (age >= P.FIRE_SEC && !parts.length) fxStop();
+  }
+
+  // ===== 回す =====
+  // 裏のタブでも時計が止まらないように、別の所（Worker）からも合図をもらう
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })));
+    w.onmessage = run;
+  } catch (e) {}
+  setInterval(run, 100);
+  function frame(n) {
+    run();
+    if (screen === 'sTitle') drawTitle();
+    else if (screen === 'sSabi') { drawWave(); drawCheck(); }
+    else if (screen === 'sWait') drawWait();
+    drawFx(n);
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', () => { if (screen === 'sSabi') drawWave(); });
+
+  buildSongs();
+  drawTitle();
+  requestAnimationFrame(frame);
+  syncClock();
+  restore().then(ok => { if (ok && screen === 'sTitle') goWait(false); });
+
+  // 確かめ用（道具から中を見る）
+  window.__sabi = { S, audio, pos: () => pos(), now, goWait, arm };
+})();
+</script>
+<script src="https://gunhana.com/gunhana-support.js" defer></script>
+<!-- アクセス解析ここから -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-50PH44ZQKQ"></script>
+<script>
+// アクセス解析（Google アナリティクス）。数えるもの：
+//   game_start … 最初に画面を押した   result_view … 結果画面が出た
+//   share … 共有（method: x / native）   more_games … ほかのゲームも遊ぶ   author_x … 作者のX
+(function () {
+  if (location.protocol === 'file:') return;          // ダブルクリックで開いたときは送らない
+  var GAME = 'toshikoshi-sabi';
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-50PH44ZQKQ');
+  function ev(name, p) { p = p || {}; p.game = GAME; gtag('event', name, p); }
+  window.ghTrack = ev;
+  var isShare = function (u) { return /\/intent\/(post|tweet)/.test(u); };
+
+  var started = false;
+  function start(e) {
+    if (started || (e.target.closest && e.target.closest('a'))) return;
+    started = true; ev('game_start');
+  }
+  addEventListener('pointerdown', start, true);
+  addEventListener('keydown', start, true);
+
+  addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    if (isShare(a.href)) ev('share', { method: 'x' });
+    else if (/^https:\/\/gunhana\.com\/?$/.test(a.href)) ev('more_games');
+    else if (/x\.com\/gunhana_games\/?$/.test(a.href)) ev('author_x');
+  }, true);
+
+  var wo = window.open;
+  window.open = function (u) {
+    if (typeof u === 'string' && isShare(u)) ev('share', { method: 'x' });
+    return wo.apply(window, arguments);
+  };
+  if (navigator.share) {
+    var ns = navigator.share.bind(navigator);
+    navigator.share = function (d) { ev('share', { method: 'native' }); return ns(d); };
+  }
+
+  // 結果画面：「作者のX」のリンクが見えるようになったら1回数える
+  if (!window.GH_RESULT_MANUAL) {
+    var shown = false;
+    setInterval(function () {
+      var v = [].some.call(document.querySelectorAll('a[href^="https://x.com/gunhana_games"]'), function (a) {
+        var r = a.getBoundingClientRect();     // 画面の外に置いて隠している場合も「見えていない」
+        if (!r.width || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
+        for (var el = a; el && el.nodeType === 1; el = el.parentElement) {
+          var s = getComputedStyle(el);
+          if (s.visibility === 'hidden' || s.opacity === '0') return false;
+        }
+        return true;
+      });
+      if (v && !shown) ev('result_view');
+      shown = v;
+    }, 1000);
+  }
+})();
+</script>
+<!-- アクセス解析ここまで -->
+</body>
+</html>
