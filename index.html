@@ -250,7 +250,7 @@
           const off = pts[i].s - (pts[i].m + pts[i - 1].m) / 2;
           if (Math.abs(off) < 12 * 3600e3) {
             offsetKnown = true;
-            if (Math.abs(off) > 300) offset = off;   // 0.3秒より大きいずれだけ直す
+            if (Math.abs(off) > 120) offset = off;   // 0.12秒より大きいずれだけ直す（測り方の誤差は 0.03秒ほど）
             S.clockOff = off;
           }
           return;
@@ -545,7 +545,7 @@
     st.hidden = !S.armed; st.className = 'hideCele ok'; st.textContent = '✓ 準備OK　あとは待つだけ';
     $('wBtns').hidden = p > -P.PREROLL - 6;
     $('wNote').hidden = p > -P.PREROLL;
-    $('wClock').textContent = S.clockOff == null ? '' : (Math.abs(S.clockOff) > 300 ? 'この端末の時計が ' + (Math.abs(S.clockOff) / 1000).toFixed(1) + '秒ずれていたので、直して合わせます。' : '時計のずれ：なし');
+    $('wClock').textContent = S.clockOff == null ? '' : (Math.abs(S.clockOff) > 120 ? 'この端末の時計が ' + (Math.abs(S.clockOff) / 1000).toFixed(1) + '秒ずれていたので、直して合わせます。' : '時計のずれ：なし');
   }
 
   // ===== 0時 =====
