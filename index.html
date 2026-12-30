@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<script src="lang/lang.js?v=2054e6e"></script>
+<script src="lang/lang.js?v=0e402f5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>サビで年越し</title>
 <!-- 検索やSNSで表示される説明・カード画像（公開先：https://gunhana.com/toshikoshi-sabi/） -->
@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#0b1024">
 <style>
-  @font-face { font-family: "Dela"; src: url("fonts/dela.woff2?v=4") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Dela"; src: url("fonts/dela.woff2?v=5") format("woff2"); font-display: swap; }
   * { box-sizing: border-box; }
   html, body { overscroll-behavior: none; }
   body { margin: 0; min-height: 100dvh; font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif; color: #f4f1e8; text-align: center;
@@ -111,11 +111,16 @@
   #cele { display: none; flex-direction: column; align-items: center; gap: 4px; }
   body.cele #cele { display: flex; }
   body.cele .hideCele { display: none !important; }
-  #cBig { white-space: nowrap; font-size: clamp(76px, 30vw, 170px); line-height: 1; color: #f0c35a; text-shadow: 0 6px 0 #7a4a12, 0 14px 40px #000a; animation: boom .5s cubic-bezier(.2,1.6,.4,1) 1; }
+  #cBig { white-space: nowrap; font-size: clamp(60px, 22vw, 170px); line-height: 1; color: #f0c35a; text-shadow: 0 6px 0 #7a4a12, 0 14px 40px #000a; animation: boom .5s cubic-bezier(.2,1.6,.4,1) 1; }
   #cMsg { font-size: clamp(22px, 7vw, 36px); line-height: 1.3; }
   @keyframes boom { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   #after { display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
   body.done #after { display: flex; }
+  /* 曲が終わったあと：来年までの時間 */
+  body.over #cele { display: none; }
+  body.over #wLabel, body.over #wCount { display: block !important; }
+  body.over #vWait #au { display: none; }
+  #wShare { margin-top: 2px; }
   [data-gh-support] { display: none; width: 100%; }
   body.done [data-gh-support] { display: block; }
   @media (prefers-reduced-motion: reduce) { #wCount.pop, #cBig { animation: none; } }
@@ -248,8 +253,11 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
 <li class="has"><span class="pic"><img src="howto/ok.webp" alt="画面を開いたまま、充電しておく" width="320" height="320" loading="lazy" decoding="async"></span><div><b>画面を開いたまま、充電しておく</b><p>画面を閉じたり、ほかのアプリに切りかえたりすると、曲が始まらないことがあります。</p></div></li>
 <li class="has"><span class="pic"><img src="howto/bar.webp" alt="とちゅうから開いても、サビは合う" width="320" height="320" loading="lazy" decoding="async"></span><div><b>とちゅうから開いても、サビは合う</b><p>曲のスタートに間に合わなくても、曲のとちゅうから流れて、0時にサビが来ます。</p></div></li>
 <li class="has"><span class="pic"><img src="howto/sound.webp" alt="本番の前に、音量を上げておく" width="320" height="320" loading="lazy" decoding="async"></span><div><b>本番の前に、音量を上げておく</b><p>スタートの直前は、ためすボタンが消えます。早めに確かめておきます。</p></div></li>
+<li class="no"><div><b>曲が終わると、来年までの時間が出る</b><p>年越しの本番では、曲は最後まで流れます。終わったら、次の年越しまでの残り時間に切りかわります。</p></div></li>
+<li class="no"><div><b>「画像を保存」で、曲の名前を残す</b><p>えらんだ曲の名前と、このページのアドレスが入った画像を保存できます。「共有する」で、そのまま人に送れます。</p></div></li>
 </ul>
 </section>
+<p class="gh-more"><a href="https://gunhana.com/games/toshikoshi-sabi.html" target="_blank" rel="noopener">このゲームのくわしい紹介を読む</a></p>
 <button type="button" class="ok">とじて遊ぶ</button>
 </div>
 </dialog>
@@ -366,6 +374,10 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
       <button class="small" id="wTest">10秒後でためす</button>
       <button class="small" id="wChange">曲をかえる</button>
     </div>
+    <div class="row hideCele" id="wShare">
+      <button class="small doShare">共有する</button>
+      <button class="small doSave">画像を保存</button>
+    </div>
     <div id="after">
       <div class="row" id="aTest">
         <button class="main" id="aSet">年越しにセットする</button>
@@ -373,7 +385,8 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
         <button class="small" id="aFix">サビの場所を直す</button>
       </div>
       <div class="row" id="aReal">
-        <button class="main" id="aShare">Xでポスト</button>
+        <button class="main doShare">共有する</button>
+        <button class="doSave">画像を保存</button>
       </div>
       <div class="links">
         <a class="gh-howto-open" href="#gh-howto">遊び方とコツ</a><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
@@ -629,14 +642,14 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
   };
 
   // ===== 待つ画面 =====
-  function resetRun() { S.prerolled = S.started = S.fired = false; S.ema = 0; S.sounding = 0; document.body.classList.remove('cele', 'done', 'playing'); $('wTap').hidden = true; fxStop(); lastSec = -1; }
+  function resetRun() { S.prerolled = S.started = S.fired = S.over = false; S.ema = 0; S.sounding = 0; document.body.classList.remove('cele', 'done', 'playing', 'over'); $('wTap').hidden = true; fxStop(); lastSec = -1; }
   function goWait(test) {
     resetRun();
     S.test = !!test;
     S.target = test ? now() + P.TEST_SEC * 1000 : newYear();
     audio.pause(); audio.playbackRate = 1;
     $('wName').textContent = '♪ ' + S.song.name;
-    $('aTest').hidden = !S.test; $('aReal').hidden = S.test;
+    $('aTest').hidden = !S.test;
     show('sWait'); drawWait();
   }
   let lock = null;
@@ -695,16 +708,20 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
     }
     if (!S.fired && t >= S.target) fire();
     if (S.fired && !document.body.classList.contains('done') && t >= S.target + P.AFTER * 1000) document.body.classList.add('done');
+    // 本番：曲は最後まで流す。終わったら、来年の年越しまでの時間に切りかえる
+    if (S.fired && !S.test && !S.over && (audio.ended || (D ? p >= D : audio.paused && p > S.song.sabi + 5 && $('wTap').hidden))) {
+      S.over = true; document.body.classList.remove('playing'); document.body.classList.add('over', 'done');
+    }
   }
   let lastSec = -1;
   function drawWait() {
     if (screen !== 'sWait' || !S.song) return;
-    const t = now(), left = S.target - t, p = pos();
-    $('wLabel').textContent = S.test ? tr('ためし：サビまで あと') : tr('{0}年まで あと', new Date(S.target).getFullYear());
+    const t = now(), next = S.over ? newYear() : S.target, left = next - t, p = pos();
+    $('wLabel').textContent = S.test ? tr('ためし：サビまで あと') : tr('{0}年まで あと', new Date(next).getFullYear());
     const c = $('wCount'), txt = fmtLeft(left);
     if (c.textContent !== txt) {
       c.textContent = txt;
-      const sec = left < 60000;
+      const sec = left < 60000 && !S.over;
       c.classList.toggle('sec', sec);
       if (sec && left < 10500) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
     }
@@ -727,10 +744,62 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
     document.body.classList.add('cele');
     fxStart();
   }
-  $('aShare').onclick = () => {
-    const text = tr('サビぴったりで年越しした🎆') + '\n' + tr('0時ちょうどにサビが来るタイマー「サビで年越し」') + '\n' + window.SHARE_URL + '\n\n' + tr('#サビで年越し');
+  // ===== 共有・画像の保存 =====
+  function shareText() {
+    return (S.fired && !S.test ? tr('サビぴったりで年越しした🎆') + '\n' : '') + tr('0時ちょうどにサビが来るタイマー「サビで年越し」') + '\n' + window.SHARE_URL + '\n\n' + tr('#サビで年越し');
+  }
+  // 設定した曲と、このページのURLが入った画像（1080x1350）
+  function card() {
+    const W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = W; c.height = H;
+    const dela = getComputedStyle($('wCount')).fontFamily, sans = getComputedStyle(document.body).fontFamily;
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a0d24'); bg.addColorStop(1, '#27214f');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 90; i++) { g.fillStyle = 'rgba(255,255,255,' + (.15 + rnd() * .5) + ')'; g.beginPath(); g.arc(rnd() * W, rnd() * H * .8, .8 + rnd() * 2.2, 0, 7); g.fill(); }
+    for (const [x, y, R, col] of [[190, 250, 150, '#ff8f6b'], [900, 210, 190, '#8fd3ff'], [860, 1010, 140, '#ffb3d1'], [170, 1060, 120, '#b6f09c']]) {
+      for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, d = R * (.35 + rnd() * .65); g.globalAlpha = .28 + rnd() * .4; g.fillStyle = col; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 2.5 + rnd() * 3.5, 0, 7); g.fill(); }
+    }
+    g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const fit = (txt, font, size, max) => { do { g.font = font.replace('#', size); size -= 2; } while (g.measureText(txt).width > max && size > 20); };
+    const year = new Date(S.over ? S.target : (S.test || !S.target ? newYear() : S.target)).getFullYear();
+    g.fillStyle = '#a9b1d6'; fit(tr('0時ちょうどに、サビが来る。'), '800 #px ' + sans, 44, W - 160); g.fillText(tr('0時ちょうどに、サビが来る。'), W / 2, 150);
+    g.fillStyle = '#7a4a12'; fit(String(year), '#px ' + dela, 330, W - 120); g.fillText(year, W / 2, 398);
+    g.fillStyle = '#f0c35a'; g.fillText(year, W / 2, 384);
+    // 曲の名前（長ければ2行まで）
+    g.fillStyle = '#ffffff14'; g.beginPath(); g.roundRect(70, 590, W - 140, 330, 36); g.fill();
+    g.fillStyle = '#a9b1d6'; g.font = '800 38px ' + sans; g.fillText(tr('年越しの曲'), W / 2, 650);
+    g.fillStyle = '#f4f1e8'; g.font = '800 58px ' + sans;
+    const name = [...S.song.name], lines = ['']; 
+    for (const ch of name) { if (g.measureText(lines[lines.length - 1] + ch).width > W - 240) { if (lines.length === 2) { lines[1] = lines[1].slice(0, -1) + '…'; break; } lines.push(''); } lines[lines.length - 1] += ch; }
+    lines.forEach((l, i) => g.fillText(l, W / 2, (lines.length === 1 ? 760 : 725) + i * 76));
+    g.fillStyle = '#f0c35a'; fit(tr('サビのはじまり') + '  ' + fmtPos(S.song.sabi), '800 #px ' + sans, 42, W - 220); g.fillText(tr('サビのはじまり') + '  ' + fmtPos(S.song.sabi), W / 2, 868);
+    g.fillStyle = '#7a4a12'; fit(tr('サビで年越し'), '#px ' + dela, 92, W - 160); g.fillText(tr('サビで年越し'), W / 2, 1066);
+    g.fillStyle = '#f0c35a'; g.fillText(tr('サビで年越し'), W / 2, 1060);
+    g.fillStyle = '#f4f1e8'; g.font = '800 44px ' + sans; g.fillText(window.SHARE_URL.replace(/^https:\/\//, '').replace(/\/$/, ''), W / 2, 1180);
+    return c;
+  }
+  const cardFile = () => new Promise(res => card().toBlob(b => res(new File([b], 'sabi-de-toshikoshi.png', { type: 'image/png' })), 'image/png'));
+  const phone = () => window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  async function doShare() {
+    const text = shareText();
+    if (phone() && navigator.share) {
+      try {
+        const f = await cardFile();
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text }); return; }
+        await navigator.share({ text }); return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
     window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener');
-  };
+  }
+  async function doSave() {
+    const f = await cardFile();
+    if (phone() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  for (const b of document.querySelectorAll('.doShare')) b.onclick = doShare;
+  for (const b of document.querySelectorAll('.doSave')) b.onclick = doSave;
 
   // ===== 花火 =====
   const fx = $('fx'), fg = fx.getContext('2d');
@@ -790,7 +859,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
   restore().then(ok => { if (ok && screen === 'sTitle') goWait(false); });
 
   // 確かめ用（道具から中を見る）
-  window.__sabi = { S, audio, pos: () => pos(), now, goWait, arm };
+  window.__sabi = { S, audio, pos: () => pos(), now, goWait, arm, card };
 })();
 </script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
